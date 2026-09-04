@@ -1,0 +1,3 @@
+threadcred/out/
+*.apk
+!threadcred/prebuilt/*.apk
