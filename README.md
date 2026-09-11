@@ -51,6 +51,8 @@ The critical change from the default config is:
 
 Without this, the device only works when plugged into a PC (USB host). On a plain charger it stalls at boot and never becomes reachable on the network.
 
+Also apply the WiFi reconnect patch so the border router recovers when your AP reboots overnight. Copy `esp-firmware/border_router_launch.c` into `esp-thread-br/examples/common/thread_border_router/src/`, overwriting the original. This adds a `wifi_reconnect_task` that retries the connection every 30 seconds indefinitely after the managed component's built-in retry loop gives up.
+
 ### Step 2: Build and flash
 
 ```bash
@@ -186,6 +188,7 @@ GMS will now find the Thread credentials in Android's store and proceed with com
 | ThreadCred app crashes on launch | Wrong credentials or GMS version mismatch | Rebuild from source with correct TLV/agent ID |
 | OTBR not visible in HA discovery | mDNS quirk | Add manually via REST API (see Part 2) |
 | Matter commissioning starts but fails mid-way | Unrelated to Thread setup | Check HA matter logs |
+| Border router unreachable after AP/router reboots overnight | ESP-IDF's WiFi reconnect gives up after `CONFIG_EXAMPLE_WIFI_CONN_MAX_RETRY` attempts | Fixed in `border_router_launch.c`: `wifi_reconnect_task` keeps retrying every 30s until the AP comes back |
 
 ---
 
