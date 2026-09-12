@@ -119,9 +119,12 @@ static void wifi_reconnect_task(void *arg)
                 esp_ot_wifi_config_get_password(password);
                 ESP_LOGI(TAG, "Reconnecting to WiFi: %s", ssid);
                 if (esp_ot_wifi_connect(ssid, password) == ESP_OK) {
-                    ESP_LOGI(TAG, "WiFi reconnected");
-                    was_connected = true;
-                    break;
+                    // Restart so the Thread BR re-registers its mDNS service and
+                    // backbone router prefix after the AP comes back. Without this,
+                    // WiFi reconnects at the IP layer but HA can no longer reach the
+                    // OTBR REST API and Thread devices appear offline.
+                    ESP_LOGI(TAG, "WiFi reconnected — restarting to recover Thread BR");
+                    esp_restart();
                 }
                 ESP_LOGW(TAG, "Reconnect failed, retrying in 30s...");
                 vTaskDelay(pdMS_TO_TICKS(30000));
